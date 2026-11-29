@@ -33,3 +33,12 @@ def test_cli_custom_request_does_not_mutate_samples(capsys,tmp_path):
     result=json.loads(capsys.readouterr().out)
     assert len(result['results'])==1
     assert settings.case_records()[0]['request']['top_k']>1
+
+
+def test_cli_pickup_plan(capsys):
+    import transitclaim.settings as settings
+    sample=settings.HERE/'sample_data'/'同批取件登记.json'
+    assert main(['plan',str(sample)])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result['counts']['forms']==3
+    assert any(entry['item']=='C-6' for entry in result['entries'])

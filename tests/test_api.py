@@ -38,3 +38,19 @@ def test_evaluate_keeps_empty_truth_count():
     assert response.status_code==200
     assert response.json()['cases']==3
     assert response.json()['empty_truth']==1
+
+
+def test_pickup_plan_endpoint_serves_batch():
+    from transitclaim.settings import read_json
+    payload=read_json('sample_data/同批取件登记.json')
+    response=client.post('/api/v1/pickup_plan',json=payload)
+    assert response.status_code==200
+    body=response.json()
+    assert body['counts']['forms']==3
+    assert {entry['form'] for entry in body['entries']}=={'primary','secondary','exception'}
+
+
+def test_pickup_plan_rejects_invalid_batch():
+    response=client.post('/api/v1/pickup_plan',json={'forms':'not-a-list'})
+    assert response.status_code==422
+    assert response.json()['code']=='PLAN_INVALID'

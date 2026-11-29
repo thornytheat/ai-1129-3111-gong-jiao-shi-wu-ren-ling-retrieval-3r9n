@@ -34,3 +34,9 @@ summary{cursor:pointer;color:var(--muted);padding:.35rem 0}
 dl{margin:0} dl div{display:flex;justify-content:space-between;gap:1rem;padding:.25rem 0;border-top:1px dashed var(--edge)}dt{color:var(--muted)}dd{margin:0;text-align:right}.causes{color:var(--warn);padding-left:1.5rem}
 footer{margin-top:1rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;color:var(--muted)}footer button{margin-left:auto}
 @media(max-width:760px){.rail{position:static;width:auto;flex-direction:row;overflow:auto;padding:.3rem .6rem;align-items:center;gap:.35rem;white-space:nowrap}.rail .mark{font-size:.9rem;border:0;padding:.28rem}.rail .mark br{display:none}main{margin:0}.columns{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}form #run{grid-column:1/-1}}
+.pickup-actions{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem}
+.plan-kpis{grid-template-columns:repeat(4,minmax(0,var(--meter)));margin:.4rem 0 .9rem}
+.plan-list{display:grid;gap:.3rem}
+.plan-row{display:grid;grid-template-columns:5.5rem 1fr auto;align-items:center;gap:.5rem;padding:.35rem 0;border-top:1px dashed var(--edge)}
+.plan-row em{color:var(--accent);font-style:normal;font-weight:700}
+.plan-row small{grid-column:2/-1;color:var(--muted)}

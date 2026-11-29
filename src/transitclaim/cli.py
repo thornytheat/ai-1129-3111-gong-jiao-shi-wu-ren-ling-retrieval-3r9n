@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import sys
 
-from .flow import replay,run_search,sample_case
+from .flow import pickup_batch, replay, run_search, sample_case
 from .settings import TITLE,case_records,read_json,source_records
 from .claim_intake.contracts import RequestError
 
@@ -22,6 +22,7 @@ def cli_parser():
     sample=routes.add_parser('search',parents=[common,phases]); sample.add_argument('case',nargs='?',default='primary')
     request=routes.add_parser('inspect',parents=[common,phases]); request.add_argument('request',type=Path)
     metric=routes.add_parser('evaluate',parents=[common]); metric.add_argument('--cutoff',type=int,default=5)
+    batch=routes.add_parser('plan',parents=[common]); batch.add_argument('request',type=Path)
     return root
 
 
@@ -32,6 +33,8 @@ def compile_report(options):
         case 'evaluate':
             dataset=source_records(options.ledger)
             return replay(case_records(),dataset,options.cutoff)
+        case 'plan':
+            return pickup_batch(read_json(options.request),source_records(options.ledger)).as_receipt()
         case 'inspect':
             lookup=read_json(options.request)
         case 'search':

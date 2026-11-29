@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter,Body,FastAPI,HTTPException,Query
 from fastapi.responses import JSONResponse
 
-from .flow import replay,run_search,sample_case
+from .flow import pickup_batch, replay, run_search, sample_case
 from .settings import TITLE, ROLE, FORM, SCENARIO, case_records, source_records, WORKBENCH
 from .claim_intake.contracts import RequestError
 from .claim_intake.service import FIELD_RULES,describe_request,parse
@@ -74,6 +74,19 @@ def evidence(key:str,stage:Stage=Stage.AUDIT):
 def benchmark(cutoff:Annotated[int,Query(ge=1,le=30)]=5):
     forms=case_records()
     return replay(forms,source_records(),cutoff=cutoff)
+
+
+BatchPayload=Annotated[dict,Body(description='同批登记单：forms 列表、共用 as_of，可选上一份建议单 previous')]
+
+
+@router.post('/pickup_plan')
+def pickup_plan(document:BatchPayload):
+    try:
+        return pickup_batch(document).as_receipt()
+    except RequestError as problem:
+        return JSONResponse({'fields':problem.errors,'code':'REQUEST_INVALID'},status_code=422)
+    except ValueError as problem:
+        return JSONResponse({'reason':str(problem),'code':'PLAN_INVALID'},status_code=422)
 
 
 app.include_router(router)

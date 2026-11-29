@@ -103,6 +103,7 @@ async function start() {
     byId('case').addEventListener('change',swap);
     byId('form').addEventListener('submit',event=>{event.preventDefault(); run();});
     byId('download').addEventListener('click',exportReceipt);
+    byId('build-plan').addEventListener('click',buildPlan);
     document.addEventListener('click',event=>{
       const button=event.target.closest('[data-id]');
       if(button && response) {selected=button.dataset.id;renderEvidence();}
@@ -113,3 +114,18 @@ async function start() {
   }
 }
 start();
+
+let lastPlan = null;
+
+async function buildPlan() {
+  byId('plan-status').textContent = '正在编排同批建议…';
+  try {
+    const payload = {as_of: baseline.as_of, forms: records, previous: lastPlan};
+    const data = await json('/api/v1/pickup_plan', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    lastPlan = data;
+    byId('plan').innerHTML = planSummary(data);
+    byId('plan-status').textContent = data.recomputed ? '柜存更新，已重算' : '已出建议单';
+  } catch (error) {
+    byId('plan-status').textContent = error.message;
+  }
+}

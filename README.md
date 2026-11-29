@@ -18,7 +18,12 @@ docker compose exec -T app python -m transitclaim.cli search primary
 docker compose exec -T app python -m transitclaim.cli cases
 docker compose exec -T app python -m transitclaim.cli search exception
 docker compose exec -T app python -m transitclaim.cli evaluate --cutoff 5
+docker compose exec -T app python -m transitclaim.cli plan sample_data/同批取件登记.json
 ```
+
+## 同批取件建议单
+
+把一批失物登记单放进同一份柜存快照，统一出一张取件建议单，`POST /api/v1/pickup_plan`。每张登记单最多建议一件物品、每件物品最多建议给一张单；截位内候选先办，被同批占用时才用截位外合格候选补位，补位与更高顺位候选共用线索时宁可暂缓；争同一件的单由系统裁决。带入上一份建议单 `previous` 时，柜存更新后已离柜物品的相关安排失效并重算，换登记顺序结果不变。详见 [字段及计算](docs/SPEC.md#同批取件建议单)。
 
 ## 输入和复核
 
@@ -35,3 +40,4 @@ docker compose exec -T app python -m transitclaim.cli evaluate --cutoff 5
 | `custody_check` | `/api/v1/custody_check` |
 | `claim_confidence` | `/api/v1/claim_confidence` |
 | `handover_journal` | `/api/v1/handover_journal` |
+| `pickup_plan` | `/api/v1/pickup_plan` |

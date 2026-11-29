@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 
 from .claim_intake.service import parse, describe_request
+from .claim_intake.parsing import instant
 from .found_item_register.service import snapshot, snapshot_receipt
 from .route_proximity.service import retrieve
 from .custody_check.service import assess, rejection_summary, review_matrix
 from .claim_confidence.service import select, text_baseline, shortlist_tradeoffs
 from .handover_journal.service import trace, evaluate_results
+from .pickup_plan.service import build_plan
 from .settings import case_records,source_records
 
 
@@ -61,3 +63,31 @@ def sample_case(key):
 
 def sample_run(key):
     return run_search(sample_case(key)['request'],source_records())
+
+
+def pickup_batch(payload,events=None,previous=None):
+    """接收 ``{'as_of','forms',['previous']}``，为同批登记单出一张取件建议单。"""
+    if not isinstance(payload,dict):
+        raise ValueError('批量取件需要对象')
+    forms=payload.get('forms')
+    if not isinstance(forms,list):
+        raise ValueError('批量取件缺少 forms 列表')
+    as_of=payload.get('as_of')
+    if as_of is None:
+        as_of=_derive_as_of(forms)
+    prior=payload.get('previous',previous)
+    source=source_records() if events is None else events
+    return build_plan(forms,source,as_of,previous=prior)
+
+
+def _derive_as_of(forms):
+    moments=set()
+    for form in forms:
+        if not isinstance(form,dict) or not isinstance(form.get('request'),dict):
+            continue
+        stamp=form['request'].get('as_of')
+        if stamp is not None:
+            moments.add(instant(stamp))
+    if len(moments)!=1:
+        raise ValueError('整批登记单需要同一个接单时刻 as_of')
+    return moments.pop()

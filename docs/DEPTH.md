@@ -12,6 +12,7 @@
 | M4 | custody_check | 业务硬约束与裁决理由 | `src/transitclaim/custody_check/rules.py` | `tests/test_custody_check.py` |
 | M5 | claim_confidence | 业务价值重排和结果摘要 | `src/transitclaim/claim_confidence/scoring.py` | `tests/test_claim_confidence.py` |
 | M6 | handover_journal | 批内守恒、基线对比与结果复核 | `src/transitclaim/handover_journal/metrics.py` | `tests/test_handover_journal.py` |
+| M7 | pickup_plan | 同批取件建议、一物一单裁决与柜存重算 | `src/transitclaim/pickup_plan/rules.py` | `tests/test_pickup_plan.py` |
 
 ## 风险与验证
 
@@ -24,3 +25,7 @@
 | TRAP-50 | 把关键词与业务原始得分直接相加 | `src/transitclaim/route_proximity/matching.py` | `tests/test_route_proximity.py::test_rank_fusion_is_scale_invariant` |
 | TRAP-43 | 无正例单据评估除零 | `src/transitclaim/handover_journal/metrics.py` | `tests/test_handover_journal.py::test_empty_truth_kept_as_separate_slice` |
 | TRAP-53 | 回放顺序改变单据得分 | `src/transitclaim/handover_journal/metrics.py` | `tests/test_handover_journal.py::test_batch_does_not_change_short_request` |
+| TRAP-61 | 一件物品被多张登记单同时建议 | `src/transitclaim/pickup_plan/rules.py` | `tests/test_pickup_plan.py::test_one_item_never_recommended_to_two_forms` |
+| TRAP-62 | 贪心改派少量办单，或共用线索致领错 | `src/transitclaim/pickup_plan/rules.py` | `tests/test_pickup_plan.py::test_maximizes_forms_served_with_augmenting_paths`、`test_shared_clue_blocks_risky_reassignment` |
+| TRAP-63 | 换登记顺序产生不同建议单 | `src/transitclaim/pickup_plan/service.py` | `tests/test_pickup_plan.py::test_reordering_forms_yields_identical_plan` |
+| TRAP-64 | 柜存更新后仍按已离柜物品安排 | `src/transitclaim/pickup_plan/service.py` | `tests/test_pickup_plan.py::test_item_leaving_custody_invalidates_and_recomputes` |
